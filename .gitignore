@@ -1,15 +1,15 @@
-# 构建上下文里由 fetch-source.sh 放入，不入库
-fyqst/Server/
-fyqst/www/
-angel/data/
-angel/www/
-angel/sql/
-angel/libmysqlclient.so.16
-bxcq/data/
-bxcq/www/
-bxcq/libmysqlclient.so.16
-jz/home/
-.src/
+# 源码（体积几百 MB 到几 GB，用 scripts/fetch-source.sh 拉）
+apps/*/Server/
+apps/*/www/
+apps/*/data/
+apps/*/sql/
+apps/*/home/
+apps/*/libmysqlclient.so.16
+# 运行时
+.env
+.state/
+.data/
 *.zip
 *.tar.xz
 *.log
+game-data/
