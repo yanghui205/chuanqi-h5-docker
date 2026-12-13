@@ -1,0 +1,6 @@
+# 源码包校验值：<套装> <sha256> <文件名>
+# 下载后自动比对，对不上直接报错，不会拿着半截包去构建。
+fyqst  d28b51a716fbfd8295c299d9f6cc62525342dbb561325279f03a1f97deda0e34  fyqst.zip
+jz     515dd4710d012db6cac64f2839637f76150ccaea176811c52297e157dd2dedc5  jz.zip
+angel  9324c325faed6303cb9a94809066f914cf983435773eaf593dd2f2827bd563fd  angel.zip
+bxcq   68c55fdf77a9dc73c464ffea53bfb7666ab495a982e63eec59ab517d82e2ba8e  bxcq.zip
