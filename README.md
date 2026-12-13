@@ -39,6 +39,7 @@ chuanqi-h5-docker/
 ```bash
 git clone https://github.com/yanghui205/chuanqi-h5-docker.git
 cd chuanqi-h5-docker
+chmod +x deploy.sh scripts/*.sh   # 仓库里的脚本不带执行位，clone 后补一下
 
 cp .env.example .env
 vim .env          # 至少填 GAME_IP，以及 123 网盘的 WEBDAV_USER / WEBDAV_PASS
