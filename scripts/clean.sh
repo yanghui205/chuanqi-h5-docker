@@ -17,7 +17,7 @@ for a in "$@"; do
   case "$a" in
     --all|-a)         WANT_ALL=1 ;;
     --build-cache|-b) WANT_BUILD_CACHE=1 ;;
-    -h|--help)        sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help)        sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *)                APPS_ARGS+=("$a") ;;
   esac
 done
