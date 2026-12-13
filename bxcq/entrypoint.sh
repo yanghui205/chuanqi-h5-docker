@@ -45,6 +45,8 @@ if [ -f /usr/lib64/libmysqlclient.so.16 ]; then
 fi
 
 # ---------- 2. 权限 ----------
+# 源码自带的 .user.ini 会设 open_basedir，把兼容层挡在外面导致 PHP 500
+find /www /home/web /home/admin_www -name ".user.ini" -delete 2>/dev/null || true
 chmod 644 /www/shim.php
 if [ ! -f /var/lib/mysql/.perm_done ]; then chmod -R a+rX /www; touch /var/lib/mysql/.perm_done; fi
 find /data -type d -name log -exec chmod -R a+rwX {} \; 2>/dev/null || true

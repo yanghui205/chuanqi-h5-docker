@@ -50,6 +50,8 @@ nohup redis-server --daemonize no --save "" --appendonly no --bind 127.0.0.1 --p
 sleep 2
 
 # ---------- 3. 权限 ----------
+# 源码自带的 .user.ini 会设 open_basedir，把兼容层挡在外面导致 PHP 500
+find /www /home/web /home/admin_www -name ".user.ini" -delete 2>/dev/null || true
 chmod 644 /www/shim.php
 if [ ! -f /var/lib/mysql/.perm_done ]; then chmod -R a+rX /home/web /home/admin_www; touch /var/lib/mysql/.perm_done; fi
 mkdir -p /home/server/publish/log && chmod -R a+rwX /home/server/publish/log 2>/dev/null || true

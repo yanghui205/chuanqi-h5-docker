@@ -42,6 +42,8 @@ SQL
 fi
 
 # ---------- 1.5 文件权限：源码解包后是 600/700，nginx 与 php-fpm 用 www-data 读不到 ----------
+# 源码自带的 .user.ini 会设 open_basedir，把兼容层挡在外面导致 PHP 500
+find /www /home/web /home/admin_www -name ".user.ini" -delete 2>/dev/null || true
 chmod 644 /www/shim.php
 if [ ! -f /var/lib/mysql/.perm_done ]; then chmod -R a+rX /www; touch /var/lib/mysql/.perm_done; fi
 chmod -R a+rwX /Server/startlog /Server/s1/logs 2>/dev/null || true
