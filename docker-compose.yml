@@ -1,0 +1,53 @@
+# 四套一起跑（host 网络，端口已错开）
+# 用法：GAME_IP=192.168.1.43 docker compose up -d
+services:
+  fyqst:
+    image: fyqst-h5:1.0
+    build: ./fyqst
+    container_name: fyqst
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      GAME_IP: ${GAME_IP:-127.0.0.1}
+      WEB_PORT: "8888"
+    volumes:
+      - ${DATA:-~/game-data}/fyqst-mysql:/var/lib/mysql
+
+  angel:
+    image: angel-h5:1.0
+    build: ./angel
+    container_name: angel
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      GAME_IP: ${GAME_IP:-127.0.0.1}
+      WEB_PORT: "81"
+      DBPORT: "3307"
+    volumes:
+      - ${DATA:-~/game-data}/angel-mysql:/var/lib/mysql
+
+  bxcq:
+    image: bxcq-h5:1.0
+    build: ./bxcq
+    container_name: bxcq
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      GAME_IP: ${GAME_IP:-127.0.0.1}
+      WEB_PORT: "8080"
+      DBPORT: "3308"
+    volumes:
+      - ${DATA:-~/game-data}/bxcq-mysql:/var/lib/mysql
+
+  jz:
+    image: jz-h5:1.0
+    build: ./jz
+    container_name: jz
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      GAME_IP: ${GAME_IP:-127.0.0.1}
+      WEB_PORT: "88"
+      DBPORT: "3309"
+    volumes:
+      - ${DATA:-~/game-data}/jz-mysql:/var/lib/mysql

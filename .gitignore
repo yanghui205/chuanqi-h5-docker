@@ -1,0 +1,15 @@
+# 构建上下文里由 fetch-source.sh 放入，不入库
+fyqst/Server/
+fyqst/www/
+angel/data/
+angel/www/
+angel/sql/
+angel/libmysqlclient.so.16
+bxcq/data/
+bxcq/www/
+bxcq/libmysqlclient.so.16
+jz/home/
+.src/
+*.zip
+*.tar.xz
+*.log
