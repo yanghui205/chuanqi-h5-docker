@@ -24,14 +24,16 @@ usage() {
   stop      停止并删除容器（数据库卷保留）
   status    看状态
   logs      看日志
+  clean     清掉构建用的源码副本和下载缓存（镜像/容器/数据不动）
 
 项目：fyqst angel bxcq jz（省略或写 all 表示全部）
 
 环境变量（也可写进 .env）：
   GAME_IP    客户端访问地址，默认 127.0.0.1
   DATA_DIR   数据库落盘目录，默认 ~/game-data
-  LOCAL_SRC  本地已有源码目录（优先于网盘下载）
-  WEBDAV_USER / WEBDAV_PASS  123 网盘的账号与「应用密码」
+  LOCAL_SRC  本地已有源码目录（有的话跳过下载）
+  REL_BASE   源码包下载地址，默认本仓库 Release
+  WEBDAV_USER / WEBDAV_PASS  123 网盘（仅备用兜底，不配也行）
 TXT
 }
 
@@ -57,12 +59,10 @@ check_env() {
   [ "$mem_m" -ge 3500 ] && ok "内存 ${mem_m}M" \
     || warn "内存只有 ${mem_m}M，建议一次只跑一到两套"
 
-  if [ "${WEBDAV_USER:-}" != "" ] && [ "${WEBDAV_PASS:-}" != "" ]; then
-    ok "已配置网盘账号（$WEBDAV_USER）"
-  elif [ "${LOCAL_SRC:-}" != "" ]; then
+  if [ "${LOCAL_SRC:-}" != "" ]; then
     ok "使用本地源码：$LOCAL_SRC"
   else
-    warn "没配置网盘账号也没指定 LOCAL_SRC，拉源码这一步会失败（见 .env.example）"
+    ok "源码默认从 Release 拉取：${REL_BASE:-https://github.com/yanghui205/chuanqi-h5-docker/releases/download/src-v1}"
   fi
 
   echo
@@ -83,6 +83,7 @@ case "$cmd" in
   stop)  "$ROOT/scripts/stop.sh" "$@" ;;
   status) "$ROOT/scripts/status.sh" "$@" ;;
   logs)  "$ROOT/scripts/logs.sh" "$@" ;;
+  clean) "$ROOT/scripts/clean.sh" "$@" ;;
   all|fyqst|angel|bxcq|jz)
     check_env
     echo
@@ -94,6 +95,7 @@ case "$cmd" in
     echo
     info "全部完成。等 1–3 分钟建库导数据，然后访问上面的地址。"
     info "看进度： ./deploy.sh logs"
+    info "回收磁盘： ./deploy.sh clean --all --build-cache（源码副本和缓存能腾出十几个 G，镜像不受影响）"
     ;;
   *) usage; die "未知命令：$cmd" ;;
 esac

@@ -3,8 +3,8 @@
 把四套传奇类 H5 页游服务端（PHP/Node/C++ 混合环境）打包成各自独立的 Docker 镜像，
 在**一台 Linux 机器**上全部跑起来，浏览器打开即可进游戏。
 
-仓库只放**构建文件与脚本**，不放镜像、不放源码包 —— 源码由脚本从网盘或本地按需拉取，
-镜像在目标机器上现场构建。这样 clone 下来只有 100KB 左右，换机器部署也不用搬运大文件。
+仓库只放**构建文件与脚本**，源码包放在本仓库的 Release（公开可下，分卷 + sha256 校验），
+镜像在目标机器上现场构建。clone 下来只有 100KB 左右，换机器部署也不用搬运大文件，更不依赖任何网盘。
 
 ## 覆盖的四套
 
@@ -22,7 +22,7 @@
 
 ```
 chuanqi-h5-docker/
-├── deploy.sh              # 唯一入口：check / fetch / build / run / stop / status / logs
+├── deploy.sh              # 唯一入口：check / fetch / build / run / stop / status / logs / clean
 ├── docker-compose.yml     # 可选编排方式（deploy.sh 走的是 docker run）
 ├── .env.example           # 配置模板，复制成 .env
 ├── apps/                  # 每套一个文件夹：Dockerfile + entrypoint + nginx + PHP 兼容层 + 说明
@@ -30,8 +30,8 @@ chuanqi-h5-docker/
 │   ├── angel/
 │   ├── bxcq/
 │   └── jz/
-├── scripts/               # lib.sh 公共函数 + fetch/build/run/stop/logs/status 分步脚本
-└── docs/                  # 端口表、架构说明、踩坑记录
+├── scripts/               # lib.sh 公共函数 + fetch/build/run/stop/logs/status/clean 分步脚本
+└── docs/                  # 端口表、架构说明、踩坑记录、源码包托管说明
 ```
 
 ## 快速开始
@@ -42,12 +42,13 @@ cd chuanqi-h5-docker
 chmod +x deploy.sh scripts/*.sh   # 仓库里的脚本不带执行位，clone 后补一下
 
 cp .env.example .env
-vim .env          # 至少填 GAME_IP，以及 123 网盘的 WEBDAV_USER / WEBDAV_PASS
+vim .env          # 一般只改 GAME_IP 就行，源码会自动从 Release 拉
 
 ./deploy.sh            # = 检查环境 → 拉源码 → 构建镜像 → 启动容器
 ./deploy.sh fyqst      # 只部署一套
 ./deploy.sh status     # 看状态
 ./deploy.sh logs       # 看某一套日志
+./deploy.sh clean      # 构建完回收源码副本（镜像不受影响）
 ./deploy.sh stop       # 停容器（数据库卷保留）
 ```
 
@@ -68,9 +69,24 @@ vim .env          # 至少填 GAME_IP，以及 123 网盘的 WEBDAV_USER / WEBDA
 
 按优先级：
 
-1. `LOCAL_SRC` 指向的本地目录（里面放 `fyqst.zip` / `大天使之剑.zip` / `bxcq.zip` / `jz.zip`，或已解压的目录）
+1. `LOCAL_SRC` 指向的本地目录（里面放 `fyqst.zip` / `jz.zip` / `angel.zip` / `bxcq.zip`，或已解压的目录）
 2. `.state/src` 里上次拉取的缓存
-3. 123 网盘 WebDAV 现场下载（`WEBDAV_USER` + `WEBDAV_PASS`，用的是**应用密码**不是登录密码）
+3. **本仓库的 Release**（默认，公开可下）：整包直下；若只有分卷则按 `part-aa` / `part-ab` 顺序拉取再 `cat` 合并；下完一律用 `scripts/source-sha256.txt` 校验，对不上直接报错，不会拿半截包去构建
+4. 123 网盘 WebDAV（仅兜底，`WEBDAV_USER` + `WEBDAV_PASS` 用的是**应用密码**不是登录密码）
+
+源码包体积 5.4G，其中冰雪 3.2G 超过 GitHub 单文件 100MB 限制，所以放在 Release 并按 1.8G 分卷。
+维护时按 `docs/source-release.md` 把 5 个文件传进 Release 打 `src-v1` 标签即可，新机器 clone 后一条命令全自动。
+
+## 构建完回收空间
+
+拉源码 → 构建镜像 → 起容器之后，`apps/*/Server|www|data|home` 这些源码副本和 `.state` 里的缓存就没用了，镜像已经把它们固化进去：
+
+```bash
+./deploy.sh clean                      # 清源码副本 + 解压中间产物
+./deploy.sh clean --all --build-cache  # 连 5.4G 源码包缓存和 docker 构建缓存一起清，通常能腾出 15G+
+```
+
+镜像、容器、数据库卷都不动，清完照样能玩。
 
 ## 系统要求
 
